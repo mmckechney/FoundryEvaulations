@@ -1,12 +1,12 @@
 import argparse
 import json
-import os
 from collections import Counter
 from pathlib import Path
 from typing import Any
 
 from azure.identity import DefaultAzureCredential
 from azure.ai.projects import AIProjectClient
+from env_config import resolve_project_endpoint
 
 
 def parse_args() -> argparse.Namespace:
@@ -16,14 +16,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--output", type=Path, required=True, help="Workflow output JSONL path.")
     parser.add_argument("--limit", type=int, default=0, help="Optional max rows to process (0 = all).")
     return parser.parse_args()
-
-
-def get_env(*names: str) -> str:
-    for name in names:
-        value = os.environ.get(name)
-        if value:
-            return value
-    raise ValueError(f"Missing environment variable. Expected one of: {', '.join(names)}")
 
 
 def load_jsonl(path: Path) -> list[dict[str, Any]]:
@@ -47,10 +39,18 @@ def usage_dict(response: Any) -> dict[str, int]:
     }
 
 
-def invoke_agent(openai_client: Any, agent_name: str, prompt: str) -> tuple[str, dict[str, int], str]:
+PROFILE_MODEL = {
+    "cost": "router-cost",
+    "balanced": "router-balanced",
+    "quality": "router-quality",
+}
+
+
+def invoke_agent(openai_client: Any, agent_name: str, prompt: str, model: str) -> tuple[str, dict[str, int], str]:
     response = openai_client.responses.create(
+        model=model,
         input=prompt,
-        extra_body={"agent_reference": {"name": agent_name, "type": "agent_reference"}},
+        extra_body={"agent": {"name": agent_name, "type": "agent_reference"}},
     )
     model_name = str(getattr(response, "model", "unknown"))
     return response.output_text, usage_dict(response), model_name
@@ -58,11 +58,13 @@ def invoke_agent(openai_client: Any, agent_name: str, prompt: str) -> tuple[str,
 
 def main() -> None:
     args = parse_args()
-    endpoint = get_env("FOUNDRY_PROJECT_ENDPOINT", "AZURE_AI_PROJECT_ENDPOINT")
+    endpoint = resolve_project_endpoint()
 
     records = load_jsonl(args.input)
     if args.limit > 0:
         records = records[: args.limit]
+
+    model = PROFILE_MODEL[args.profile]
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     summary_path = Path("artifacts") / f"workflow-summary-{args.profile}.json"
@@ -87,7 +89,7 @@ def main() -> None:
                     f"Ticket:\n{json.dumps(item, ensure_ascii=True)}"
                 )
                 triage_text, triage_usage, triage_model = invoke_agent(
-                    openai_client, f"triage-{args.profile}", triage_prompt
+                    openai_client, f"triage-{args.profile}", triage_prompt, model
                 )
 
                 resolver_prompt = (
@@ -96,7 +98,7 @@ def main() -> None:
                     f"Triage result:\n{triage_text}"
                 )
                 resolver_text, resolver_usage, resolver_model = invoke_agent(
-                    openai_client, f"resolver-{args.profile}", resolver_prompt
+                    openai_client, f"resolver-{args.profile}", resolver_prompt, model
                 )
 
                 reviewer_prompt = (
@@ -106,7 +108,7 @@ def main() -> None:
                     f"Resolver draft:\n{resolver_text}"
                 )
                 reviewer_text, reviewer_usage, reviewer_model = invoke_agent(
-                    openai_client, f"reviewer-{args.profile}", reviewer_prompt
+                    openai_client, f"reviewer-{args.profile}", reviewer_prompt, model
                 )
 
                 triage_total = triage_usage["total_tokens"]
