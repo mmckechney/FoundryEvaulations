@@ -33,7 +33,7 @@ def _add_local_env_config_path() -> None:
 
 _add_local_env_config_path()
 
-from azure.identity import DefaultAzureCredential, ManagedIdentityCredential
+from azure.identity import DefaultAzureCredential
 from agent_framework import Agent
 from agent_framework.foundry import FoundryChatClient
 from agent_framework_foundry_hosting import ResponsesHostServer
@@ -42,8 +42,8 @@ from toolbox_mcp import ToolboxMCPClient
 
 
 def _credential():
-    if os.environ.get("FOUNDRY_AGENT_RUNTIME"):
-        return ManagedIdentityCredential()
+    # In hosted environments, DefaultAzureCredential resolves to managed identity.
+    # Locally it falls back to developer credentials.
     return DefaultAzureCredential()
 
 
@@ -79,33 +79,51 @@ async def main() -> None:
 
     credential = _credential()
 
-    # Connect to the toolbox MCP endpoint and discover available skills.
-    # Skills are exposed as MCP resources (skill://<name>/SKILL.md).
+    # Load the governance skill from the toolbox at startup.
+    # This keeps skill content out of source code while ensuring it is always applied.
     toolbox = ToolboxMCPClient(
         project_endpoint=project_endpoint,
         toolbox_name=toolbox_name,
         credential=credential,
     )
     await toolbox.connect()
-
-    # Skill names + one-line descriptions are injected into the system prompt
-    # so the model knows what skills exist.  The full body is only loaded when
-    # the model calls load_skill().
-    skill_index = await toolbox.list_skills()
-    skill_index_text = "\n".join(
-        f"- {s['name']}: {s.get('description', '(no description)')}"
-        for s in skill_index
-    )
+    try:
+        skill_markdown = (await toolbox.load_skill("support-governance")).strip()
+        if not skill_markdown:
+            raise RuntimeError("support-governance skill content was empty.")
+        print(
+            f"Loaded skill 'support-governance' from toolbox '{toolbox_name}' "
+            f"({len(skill_markdown)} chars)."
+        )
+    except Exception as exc:  # noqa: BLE001
+        # Keep the hosted agent available if toolbox skill read is transiently failing.
+        print(f"WARNING: toolbox skill load failed, using fallback governance: {exc}")
+        skill_markdown = """
+# Fallback Governance (toolbox unavailable)
+1. If severity is high or critical, include escalation_path.
+2. If customer-visible impact is likely, include a mitigation recommendation.
+3. Keep risk_summary under 240 characters.
+4. Always return strict JSON only (no prose).
+"""
 
     instructions = f"""You are the balanced support resolution agent for enterprise support tickets.
 You handle triage, resolution planning, and response drafting with a balance
 of cost efficiency and response quality.
 
-## Available governance skills
-{skill_index_text}
+## Governance skill loaded from toolbox
+Apply the following skill guidance to every response:
 
-When handling a ticket, call load_skill() to load any skill whose guidance is
-relevant to your current task.  Apply the skill instructions before responding.
+{skill_markdown}
+
+## Output contract (strict)
+Return ONLY one JSON object with these keys:
+- classification (string)
+- severity (string)
+- recommended_action (string)
+- policy_flags (array of strings)
+- confidence (number between 0 and 1)
+- escalation_path (string)
+- risk_summary (string)
 """
 
     client = FoundryChatClient(
@@ -118,7 +136,10 @@ relevant to your current task.  Apply the skill instructions before responding.
         client=client,
         name="hosted-balanced",
         instructions=instructions,
-        tools=[toolbox.load_skill],   # exposes load_skill as a callable tool
+        default_options={
+            "store": False,
+            "response_format": {"type": "json_object"},
+        },
     )
 
     server = ResponsesHostServer(agent)

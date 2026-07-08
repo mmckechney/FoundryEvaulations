@@ -34,6 +34,10 @@ infra:
     provider: bicep
     path: infra
 hooks:
+    postdeploy:
+        shell: pwsh
+        run: |
+            .\scripts\07-assign-hosted-agent-rbac.ps1 -ServiceName hosted-balanced
     postprovision:
         shell: pwsh
         run: |

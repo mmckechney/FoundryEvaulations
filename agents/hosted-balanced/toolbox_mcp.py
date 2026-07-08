@@ -23,6 +23,8 @@ Usage
     agent = Agent(client=..., tools=[toolbox.load_skill], ...)
 """
 
+import asyncio
+
 import httpx
 from azure.core.credentials import TokenCredential
 
@@ -122,14 +124,44 @@ class ToolboxMCPClient:
 
         Returns the SKILL.md content as a string.
         """
-        # Accept both bare name and full URI
+        # Try exact URI from discovery cache first, then canonical fallback URI.
+        candidate_uris: list[str] = []
         if name.startswith("skill://"):
-            uri = name
+            candidate_uris.append(name)
         else:
-            uri = f"skill://{name}/SKILL.md"
+            for skill in self._skills:
+                if skill.get("name") == name and skill.get("uri"):
+                    candidate_uris.append(str(skill["uri"]))
+            candidate_uris.append(f"skill://{name}/SKILL.md")
 
-        result = await self._post("resources/read", {"uri": uri})
-        contents = result.get("contents", [])
-        if not contents:
-            return f"(skill '{name}' returned no content)"
-        return contents[0].get("text", "")
+        # Deduplicate while preserving order.
+        deduped_uris: list[str] = []
+        seen: set[str] = set()
+        for uri in candidate_uris:
+            if uri not in seen:
+                seen.add(uri)
+                deduped_uris.append(uri)
+
+        last_error: Exception | None = None
+        for attempt in range(1, 7):
+            for uri in deduped_uris:
+                try:
+                    result = await self._post("resources/read", {"uri": uri})
+                    contents = result.get("contents", [])
+                    if not contents:
+                        continue
+                    text = contents[0].get("text", "")
+                    if text:
+                        return text
+                except Exception as exc:  # noqa: BLE001
+                    last_error = exc
+
+            if attempt < 6:
+                await asyncio.sleep(min(20.0, 2.0 ** attempt))
+
+        if last_error is not None:
+            raise RuntimeError(
+                f"Failed to load skill '{name}' from toolbox after retries."
+            ) from last_error
+
+        return f"(skill '{name}' returned no content)"
