@@ -1,0 +1,12 @@
+{
+  "profile": "balanced",
+  "rows": 60,
+  "avg_total_tokens_per_ticket": 6433.65,
+  "total_tokens": 386019,
+  "selected_model_counts": {
+    "grok-4-1-fast-reasoning": 135,
+    "gpt-5-2025-08-07": 9,
+    "gpt-5.4-2026-03-05": 36
+  },
+  "output_file": "artifacts\\workflow-balanced.jsonl"
+}
