@@ -1,0 +1,25 @@
+name: foundry-multiagent-cost-accuracy-demo
+metadata:
+  template: foundry-multiagent-cost-accuracy-demo@0.0.1
+
+requiredVersions:
+  azd: ">=1.18.0"
+  extensions:
+    - name: azure-ai
+      version: ">=0.7.0"
+    - name: azure-ai-evals
+      version: ">=0.2.0"
+
+infra:
+  provider: bicep
+  path: infra
+
+hooks:
+  postprovision:
+    shell: pwsh
+    continueOnError: false
+    run: |
+      pip install -r .\requirements.txt
+      .\scripts\01-deploy-model-router.ps1
+      python .\scripts\02-register-skills.py
+      python .\scripts\03-create-agents.py
