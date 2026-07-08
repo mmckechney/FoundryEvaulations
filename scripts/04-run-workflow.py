@@ -50,7 +50,7 @@ def invoke_agent(openai_client: Any, agent_name: str, prompt: str, model: str) -
     response = openai_client.responses.create(
         model=model,
         input=prompt,
-        extra_body={"agent": {"name": agent_name, "type": "agent_reference"}},
+        extra_body={"agent_reference": {"name": agent_name, "type": "agent_reference"}},
     )
     model_name = str(getattr(response, "model", "unknown"))
     return response.output_text, usage_dict(response), model_name
