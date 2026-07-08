@@ -12,6 +12,15 @@ infra:
   provider: bicep
   path: infra
 
+services:
+  hosted-balanced:
+    host: azure.ai.agent
+    project: agents/hosted-balanced
+    language: python
+    environmentVariables:
+      FOUNDRY_MODEL_DEPLOYMENT_NAME: ${AZURE_AI_MODEL_ROUTER_BALANCED}
+      TOOLBOX_NAME: support-toolbox
+
 hooks:
   postprovision:
     shell: pwsh

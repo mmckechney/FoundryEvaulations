@@ -118,3 +118,5 @@ output AZURE_STORAGE_ACCOUNT_NAME string = storage.name
 output AZURE_KEY_VAULT_NAME string = keyVault.name
 output APPLICATIONINSIGHTS_CONNECTION_STRING string = appInsights.properties.ConnectionString
 output JUDGE_MODEL_DEPLOYMENT string = 'router-balanced'
+output AZURE_AI_MODEL_ROUTER_BALANCED string = 'router-balanced'
+output FOUNDRY_PROJECT_ENDPOINT string = aiProject.properties.endpoints['AI Foundry API']
