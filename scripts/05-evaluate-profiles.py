@@ -1,12 +1,12 @@
 import argparse
 import json
-import os
 import time
 from pathlib import Path
 from typing import Any
 
 from azure.identity import DefaultAzureCredential
 from azure.ai.projects import AIProjectClient
+from env_config import resolve_project_endpoint, resolve_value
 
 
 def parse_args() -> argparse.Namespace:
@@ -20,18 +20,10 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--judge-model",
-        default=os.environ.get("JUDGE_MODEL_DEPLOYMENT", "gpt41mini-judge"),
+        default=resolve_value("JUDGE_MODEL_DEPLOYMENT", default="router-balanced"),
         help="Judge model deployment used by evaluators.",
     )
     return parser.parse_args()
-
-
-def get_env(*names: str) -> str:
-    for name in names:
-        value = os.environ.get(name)
-        if value:
-            return value
-    raise ValueError(f"Missing environment variable. Expected one of: {', '.join(names)}")
 
 
 def to_dict(value: Any) -> Any:
@@ -66,7 +58,7 @@ def compute_pass_rates(output_items: list[dict[str, Any]]) -> dict[str, float]:
 
 def main() -> None:
     args = parse_args()
-    endpoint = get_env("FOUNDRY_PROJECT_ENDPOINT", "AZURE_AI_PROJECT_ENDPOINT")
+    endpoint = resolve_project_endpoint()
 
     artifacts_dir = Path("artifacts")
     artifacts_dir.mkdir(parents=True, exist_ok=True)

@@ -1,5 +1,4 @@
 import io
-import os
 import zipfile
 from pathlib import Path
 
@@ -11,18 +10,11 @@ from azure.ai.projects.models import (
     ToolboxSearchPreviewToolboxTool,
     ToolboxSkillReference,
 )
+from env_config import resolve_project_endpoint
 
 
 SKILL_NAME = "support-governance"
 TOOLBOX_NAME = "support-toolbox"
-
-
-def get_env(*names: str) -> str:
-    for name in names:
-        value = os.environ.get(name)
-        if value:
-            return value
-    raise ValueError(f"Missing environment variable. Expected one of: {', '.join(names)}")
 
 
 def zip_skill_folder(skill_folder: Path) -> tuple[str, bytes]:
@@ -39,7 +31,7 @@ def zip_skill_folder(skill_folder: Path) -> tuple[str, bytes]:
 
 
 def main() -> None:
-    endpoint = get_env("FOUNDRY_PROJECT_ENDPOINT", "AZURE_AI_PROJECT_ENDPOINT")
+    endpoint = resolve_project_endpoint()
     root = Path(__file__).resolve().parents[1]
     v1_dir = root / "skills" / "support-governance" / "v1"
     v2_dir = root / "skills" / "support-governance" / "v2"

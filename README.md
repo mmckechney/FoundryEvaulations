@@ -28,7 +28,6 @@ Shared behavior is provided by a versioned `support-governance` Skill.
 Infrastructure is deployed with Bicep + azd (`azd up`) and includes:
 
 - Azure AI Foundry account + project
-- Judge model deployment for generation/evaluation
 - Storage account
 - Key Vault
 - Application Insights
@@ -53,6 +52,8 @@ The post-provision hook runs `scripts\01-deploy-model-router.ps1`, which creates
 - `router-quality`
 
 using ARM REST (`Microsoft.CognitiveServices/accounts/deployments@2025-10-01-preview`) and model `model-router` version `2025-11-18`.
+
+By default, synthetic data generation and evaluation use `router-balanced` as the judge model deployment.
 
 ## 4. Skills (preview)
 
@@ -95,7 +96,7 @@ python .\scripts\04-run-workflow.py --profile quality --input .\data\synthetic-s
 Run evaluation:
 
 ```powershell
-python .\scripts\05-evaluate-profiles.py --judge-model gpt41mini-judge
+python .\scripts\05-evaluate-profiles.py --judge-model router-balanced
 python .\scripts\06-compare-results.py
 ```
 

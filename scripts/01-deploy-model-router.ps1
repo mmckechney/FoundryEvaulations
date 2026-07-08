@@ -56,7 +56,7 @@ foreach ($deployment in $deployments) {
     $name = $deployment.Name
     $mode = $deployment.Mode
 
-    $uri = "https://management.azure.com/subscriptions/$SubscriptionId/resourceGroups/$ResourceGroup/providers/Microsoft.CognitiveServices/accounts/$AccountName/deployments/$name?api-version=$ApiVersion"
+    $uri = "https://management.azure.com/subscriptions/$SubscriptionId/resourceGroups/$ResourceGroup/providers/Microsoft.CognitiveServices/accounts/$AccountName/deployments/${name}?api-version=$ApiVersion"
 
     $body = @{
         sku = @{

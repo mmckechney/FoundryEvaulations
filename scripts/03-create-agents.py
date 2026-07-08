@@ -1,10 +1,10 @@
 import io
-import os
 import zipfile
 
 from azure.identity import DefaultAzureCredential
 from azure.ai.projects import AIProjectClient
 from azure.ai.projects.models import PromptAgentDefinition
+from env_config import resolve_project_endpoint
 
 
 SKILL_NAME = "support-governance"
@@ -31,14 +31,6 @@ ROLE_INSTRUCTIONS = {
 }
 
 
-def get_env(*names: str) -> str:
-    for name in names:
-        value = os.environ.get(name)
-        if value:
-            return value
-    raise ValueError(f"Missing environment variable. Expected one of: {', '.join(names)}")
-
-
 def read_skill_markdown(project_client: AIProjectClient, skill_name: str) -> str:
     package = b"".join(project_client.beta.skills.download(skill_name))
     with zipfile.ZipFile(io.BytesIO(package), "r") as archive:
@@ -49,7 +41,7 @@ def read_skill_markdown(project_client: AIProjectClient, skill_name: str) -> str
 
 
 def main() -> None:
-    endpoint = get_env("FOUNDRY_PROJECT_ENDPOINT", "AZURE_AI_PROJECT_ENDPOINT")
+    endpoint = resolve_project_endpoint()
 
     with (
         DefaultAzureCredential() as credential,
