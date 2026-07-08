@@ -18,13 +18,25 @@ import os
 import sys
 from pathlib import Path
 
-# Allow scripts/env_config to be imported when running locally
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+def _add_local_env_config_path() -> None:
+    """
+    In local repo runs, allow importing scripts/env_config.py.
+    In hosted runs (/app/main.py), this path won't exist and we skip it.
+    """
+    main_path = Path(__file__).resolve()
+    for parent in main_path.parents:
+        scripts_dir = parent / "scripts"
+        if (scripts_dir / "env_config.py").exists():
+            sys.path.insert(0, str(scripts_dir))
+            return
+
+
+_add_local_env_config_path()
 
 from azure.identity import DefaultAzureCredential, ManagedIdentityCredential
 from agent_framework import Agent
 from agent_framework.foundry import FoundryChatClient
-from agent_framework_foundry_hosting import serve
+from agent_framework_foundry_hosting import ResponsesHostServer
 
 from toolbox_mcp import ToolboxMCPClient
 
@@ -35,19 +47,29 @@ def _credential():
     return DefaultAzureCredential()
 
 
-def _resolve(key: str, default: str | None = None) -> str:
-    """Read from process env, fall back to env_config if available locally."""
-    value = os.environ.get(key)
-    if value:
-        return value
+def _resolve(*keys: str, default: str | None = None) -> str:
+    """Read from process env, then env_config (if present), then default."""
+    for key in keys:
+        value = os.environ.get(key)
+        if value:
+            return value
+
     try:
         from env_config import resolve_value
-        return resolve_value(key, default=default or "")
-    except Exception:
-        pass
+    except ImportError:
+        resolve_value = None
+
+    if resolve_value is not None:
+        try:
+            return resolve_value(*keys, default=default)
+        except ValueError:
+            pass
+
     if default is not None:
         return default
-    raise RuntimeError(f"Required env var '{key}' not set.")
+
+    expected = ", ".join(keys)
+    raise RuntimeError(f"Required env var not set. Expected one of: {expected}.")
 
 
 async def main() -> None:
@@ -99,7 +121,8 @@ relevant to your current task.  Apply the skill instructions before responding.
         tools=[toolbox.load_skill],   # exposes load_skill as a callable tool
     )
 
-    await serve(agent)
+    server = ResponsesHostServer(agent)
+    await server.run_async()
 
 
 if __name__ == "__main__":
