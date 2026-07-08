@@ -1,34 +1,43 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
-name: foundry-multiagent-cost-accuracy-demo
-metadata:
-  template: foundry-multiagent-cost-accuracy-demo@0.0.1
 
 requiredVersions:
-  azd: ">=1.18.0"
-  extensions:
-    "microsoft.foundry": "latest"
-
-infra:
-  provider: bicep
-  path: infra
-
+    azd: '>=1.18.0'
+    extensions:
+        microsoft.foundry: latest
+name: foundry-multiagent-cost-accuracy-demo
+metadata:
+    template: foundry-multiagent-cost-accuracy-demo@0.0.1
 services:
-  hosted-balanced:
-    host: azure.ai.agent
-    project: agents/hosted-balanced
-    language: python
-    environmentVariables:
-      - name: FOUNDRY_MODEL_DEPLOYMENT_NAME
-        value: router-balanced
-      - name: TOOLBOX_NAME
-        value: support-toolbox
-
+    hosted-balanced:
+        project: agents/hosted-balanced
+        host: azure.ai.agent
+        language: python
+        codeConfiguration:
+            dependencyResolution: remote_build
+            entryPoint: main.py
+            runtime: python_3_13
+        container:
+            resources:
+                cpu: "0.5"
+                memory: 1Gi
+        environmentVariables:
+            - name: FOUNDRY_MODEL_DEPLOYMENT_NAME
+              value: router-balanced
+            - name: TOOLBOX_NAME
+              value: support-toolbox
+        kind: hosted
+        name: hosted-balanced
+        protocols:
+            - protocol: responses
+              version: 1.0.0
+infra:
+    provider: bicep
+    path: infra
 hooks:
-  postprovision:
-    shell: pwsh
-    continueOnError: false
-    run: |
-      pip install -r .\requirements.txt
-      .\scripts\01-deploy-model-router.ps1
-      python .\scripts\02-register-skills.py
-      python .\scripts\03-create-agents.py
+    postprovision:
+        shell: pwsh
+        run: |
+            pip install -r .\requirements.txt
+            .\scripts\01-deploy-model-router.ps1
+            python .\scripts\02-register-skills.py
+            python .\scripts\03-create-agents.py

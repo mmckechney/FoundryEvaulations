@@ -111,8 +111,10 @@ resource projectManagedIdentityCogServicesOpenAIUserRole 'Microsoft.Authorizatio
 }
 
 output AZURE_RESOURCE_GROUP string = resourceGroup().name
+output AZURE_LOCATION string = location
 output AZURE_AI_ACCOUNT_NAME string = aiAccount.name
 output AZURE_AI_PROJECT_NAME string = aiProject.name
+output AZURE_AI_PROJECT_ID string = aiProject.id
 output AZURE_AI_PROJECT_ENDPOINT string = aiProject.properties.endpoints['AI Foundry API']
 output AZURE_STORAGE_ACCOUNT_NAME string = storage.name
 output AZURE_KEY_VAULT_NAME string = keyVault.name

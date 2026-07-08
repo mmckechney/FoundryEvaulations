@@ -3,7 +3,7 @@ name: hosted-balanced
 description: >
   Balanced support resolution agent using the router-balanced model.
   Loads the support-governance skill dynamically from the support-toolbox
-  MCP endpoint at runtime — skill content is never stored in agent code.
+  MCP endpoint at runtime; skill content is never stored in agent code.
 version: "1.0"
 
 protocols:
