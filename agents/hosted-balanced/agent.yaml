@@ -1,0 +1,15 @@
+name: hosted-balanced
+description: >
+  Balanced support resolution agent using the router-balanced model.
+  Loads the support-governance skill dynamically from the support-toolbox
+  MCP endpoint at runtime — skill content is never stored in agent code.
+version: "1.0"
+
+protocols:
+  - protocol: responses
+    version: 1.0.0
+
+codeConfiguration:
+  runtime: python_3_13
+  entryPoint: main.py
+  dependencyResolution: remote_build

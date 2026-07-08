@@ -18,8 +18,10 @@ services:
     project: agents/hosted-balanced
     language: python
     environmentVariables:
-      FOUNDRY_MODEL_DEPLOYMENT_NAME: ${AZURE_AI_MODEL_ROUTER_BALANCED}
-      TOOLBOX_NAME: support-toolbox
+      - name: FOUNDRY_MODEL_DEPLOYMENT_NAME
+        value: router-balanced
+      - name: TOOLBOX_NAME
+        value: support-toolbox
 
 hooks:
   postprovision:
