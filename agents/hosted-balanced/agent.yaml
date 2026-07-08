@@ -1,3 +1,4 @@
+kind: hosted
 name: hosted-balanced
 description: >
   Balanced support resolution agent using the router-balanced model.
