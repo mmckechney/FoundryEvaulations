@@ -18,20 +18,8 @@ param keyVaultName string = 'kv-${substring(uniqueString(subscription().id, reso
 @description('Application Insights name.')
 param appInsightsName string = 'appi-${substring(uniqueString(subscription().id, resourceGroup().id), 0, 13)}'
 
-@description('Judge model name.')
-param judgeModelName string = 'gpt-4.1-mini'
-
-@description('Judge model version.')
-param judgeModelVersion string = '2025-04-14'
-
-@description('SKU for the judge deployment.')
-param judgeDeploymentSkuName string = 'GlobalStandard'
-
-@description('Capacity for the judge deployment.')
-param judgeDeploymentCapacity int = 10
-
-@description('Judge model deployment name used for synthetic data and evaluation.')
-param judgeDeploymentName string = 'gpt41mini-judge'
+var foundryUserRoleDefinitionId = '53ca6127-db72-4b80-b1b0-d745d6d5456d'
+var cognitiveServicesOpenAIUserRoleDefinitionId = '5e0bd9bd-7b93-4f28-af87-19fc36ad61bd'
 
 resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
   name: storageName
@@ -72,6 +60,9 @@ resource aiAccount 'Microsoft.CognitiveServices/accounts@2025-06-01' = {
   name: aiAccountName
   location: location
   kind: 'AIServices'
+  identity: {
+    type: 'SystemAssigned'
+  }
   sku: {
     name: 'S0'
   }
@@ -83,27 +74,40 @@ resource aiAccount 'Microsoft.CognitiveServices/accounts@2025-06-01' = {
   }
 }
 
-resource judgeDeployment 'Microsoft.CognitiveServices/accounts/deployments@2025-06-01' = {
-  name: judgeDeploymentName
-  parent: aiAccount
-  sku: {
-    name: judgeDeploymentSkuName
-    capacity: judgeDeploymentCapacity
-  }
-  properties: {
-    model: {
-      format: 'OpenAI'
-      name: judgeModelName
-      version: judgeModelVersion
-    }
-  }
-}
-
 resource aiProject 'Microsoft.CognitiveServices/accounts/projects@2025-06-01' = {
   name: aiProjectName
   parent: aiAccount
   location: location
-  properties: {}
+  identity: {
+    type: 'SystemAssigned'
+  }
+  properties: {
+    description: '${aiProjectName} project'
+    displayName: aiProjectName
+  }
+}
+
+// Foundry User on project scope — required for portal Memory section
+resource projectManagedIdentityFoundryUserRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  scope: aiProject
+  name: guid(aiProject.id, foundryUserRoleDefinitionId)
+  properties: {
+    principalId: aiProject.identity.principalId
+    principalType: 'ServicePrincipal'
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', foundryUserRoleDefinitionId)
+  }
+}
+
+// Cognitive Services OpenAI User on account scope — required for ARA token acquisition
+// so the agent managed identity can call model deployments from the playground
+resource projectManagedIdentityCogServicesOpenAIUserRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  scope: aiAccount
+  name: guid(aiAccount.id, aiProject.id, cognitiveServicesOpenAIUserRoleDefinitionId)
+  properties: {
+    principalId: aiProject.identity.principalId
+    principalType: 'ServicePrincipal'
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', cognitiveServicesOpenAIUserRoleDefinitionId)
+  }
 }
 
 output AZURE_RESOURCE_GROUP string = resourceGroup().name
@@ -113,4 +117,4 @@ output AZURE_AI_PROJECT_ENDPOINT string = aiProject.properties.endpoints['AI Fou
 output AZURE_STORAGE_ACCOUNT_NAME string = storage.name
 output AZURE_KEY_VAULT_NAME string = keyVault.name
 output APPLICATIONINSIGHTS_CONNECTION_STRING string = appInsights.properties.ConnectionString
-output JUDGE_MODEL_DEPLOYMENT string = judgeDeployment.name
+output JUDGE_MODEL_DEPLOYMENT string = 'router-balanced'
