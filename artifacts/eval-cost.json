@@ -1,0 +1,94 @@
+{
+  "profile": "cost",
+  "eval_id": "eval_1b3b0e46d00b401d9e3fb88fa937c02a",
+  "run_id": "evalrun_67e1840b78ca4a4fb6e80845016d6dba",
+  "status": "completed",
+  "report_url": "https://ai.azure.com/nextgen/r/DZATJdZDTbeukFi044NGKQ,rg-mmckechney-special-goggles,,aifoundryc7egvofuklhgs,proj-multiagent-demo/build/evaluations/eval_1b3b0e46d00b401d9e3fb88fa937c02a/run/evalrun_67e1840b78ca4a4fb6e80845016d6dba",
+  "run_result": {
+    "id": "evalrun_67e1840b78ca4a4fb6e80845016d6dba",
+    "created_at": 1783539499,
+    "data_source": {
+      "source": {
+        "id": "azureai://accounts/aifoundryc7egvofuklhgs/projects/proj-multiagent-demo/data/workflow-cost-dataset/versions/1783539485",
+        "type": "file_id"
+      },
+      "type": "jsonl"
+    },
+    "error": null,
+    "eval_id": "eval_1b3b0e46d00b401d9e3fb88fa937c02a",
+    "metadata": {
+      "trigger_type": "oneoff"
+    },
+    "model": null,
+    "name": "support-workflow-cost-run",
+    "object": "eval.run",
+    "per_model_usage": [
+      {
+        "cached_tokens": 0,
+        "completion_tokens": 29323,
+        "invocation_count": 180,
+        "run_model_name": "grok-4-1-fast-reasoning",
+        "prompt_tokens": 347057,
+        "total_tokens": 497435,
+        "model_name": "grok-4-1-fast-reasoning"
+      },
+      {
+        "cached_tokens": 0,
+        "completion_tokens": 29323,
+        "invocation_count": 180,
+        "run_model_name": "azure_ai_evaluation",
+        "prompt_tokens": 347057,
+        "total_tokens": 497435,
+        "model_name": "azure_ai_evaluation"
+      }
+    ],
+    "per_testing_criteria_results": [
+      {
+        "failed": 0,
+        "passed": 60,
+        "testing_criteria": "coherence",
+        "errored": 0,
+        "skipped": 0
+      },
+      {
+        "failed": 0,
+        "passed": 60,
+        "testing_criteria": "relevance",
+        "errored": 0,
+        "skipped": 0
+      },
+      {
+        "failed": 7,
+        "passed": 53,
+        "testing_criteria": "groundedness",
+        "errored": 0,
+        "skipped": 0
+      }
+    ],
+    "report_url": "https://ai.azure.com/nextgen/r/DZATJdZDTbeukFi044NGKQ,rg-mmckechney-special-goggles,,aifoundryc7egvofuklhgs,proj-multiagent-demo/build/evaluations/eval_1b3b0e46d00b401d9e3fb88fa937c02a/run/evalrun_67e1840b78ca4a4fb6e80845016d6dba",
+    "result_counts": {
+      "errored": 0,
+      "failed": 7,
+      "passed": 53,
+      "total": 60,
+      "skipped": 0
+    },
+    "status": "completed",
+    "modified_at": 1783540386,
+    "created_by": "Michael McKechney",
+    "properties": {
+      "eval_id": "eval_1b3b0e46d00b401d9e3fb88fa937c02a",
+      "NetworkType": "Public",
+      "runType": "eval_run",
+      "_azureml.evaluation_run": "evaluation.service",
+      "_azureml.evaluate_artifacts": "[{\"path\": \"instance_results.jsonl\", \"type\": \"table\"}]",
+      "job_logs": "azureai://accounts/aifoundryc7egvofuklhgs/projects/proj-multiagent-demo/evaluationresults/eval-result-evalrun_67e1840b78ca4a4fb6e80845016d6dba-KIJF/versions/1"
+    }
+  },
+  "pass_rates": {
+    "coherence": 1.0,
+    "relevance": 1.0,
+    "groundedness": 0.8833333333333333
+  },
+  "output_items_count": 60
+}
