@@ -1,49 +1,49 @@
 {
   "judge_model": "router-balanced",
   "profiles": {
-    "quality": {
-      "profile": "quality",
-      "dataset_id": "azureai://accounts/aifoundryc7egvofuklhgs/projects/proj-multiagent-demo/data/workflow-quality-dataset/versions/1783544521",
+    "balanced": {
+      "profile": "balanced",
+      "dataset_id": "azureai://accounts/aifoundryc7egvofuklhgs/projects/proj-multiagent-demo/data/workflow-balanced-dataset/versions/1783552528",
       "input_source_type": "project_dataset",
-      "eval_id": "eval_0a839f5e62074df3bd162dbd24e3ade6",
-      "run_id": "evalrun_7fe161f1c4494a92b30d3de7d8db857d",
+      "eval_id": "eval_6ffdee8b16624e5d9cde8e741939f294",
+      "run_id": "evalrun_ee59dc778b6f4ab9a4559454fd64e355",
       "status": "completed",
-      "report_url": "https://ai.azure.com/nextgen/r/DZATJdZDTbeukFi044NGKQ,rg-mmckechney-special-goggles,,aifoundryc7egvofuklhgs,proj-multiagent-demo/build/evaluations/eval_0a839f5e62074df3bd162dbd24e3ade6/run/evalrun_7fe161f1c4494a92b30d3de7d8db857d",
+      "report_url": "https://ai.azure.com/nextgen/r/DZATJdZDTbeukFi044NGKQ,rg-mmckechney-special-goggles,,aifoundryc7egvofuklhgs,proj-multiagent-demo/build/evaluations/eval_6ffdee8b16624e5d9cde8e741939f294/run/evalrun_ee59dc778b6f4ab9a4559454fd64e355",
       "run_result": {
-        "id": "evalrun_7fe161f1c4494a92b30d3de7d8db857d",
-        "created_at": 1783544538,
+        "id": "evalrun_ee59dc778b6f4ab9a4559454fd64e355",
+        "created_at": 1783552547,
         "data_source": {
           "source": {
-            "id": "azureai://accounts/aifoundryc7egvofuklhgs/projects/proj-multiagent-demo/data/workflow-quality-dataset/versions/1783544521",
+            "id": "azureai://accounts/aifoundryc7egvofuklhgs/projects/proj-multiagent-demo/data/workflow-balanced-dataset/versions/1783552528",
             "type": "file_id"
           },
           "type": "jsonl"
         },
         "error": null,
-        "eval_id": "eval_0a839f5e62074df3bd162dbd24e3ade6",
+        "eval_id": "eval_6ffdee8b16624e5d9cde8e741939f294",
         "metadata": {
           "trigger_type": "oneoff"
         },
         "model": null,
-        "name": "support-workflow-quality-run",
+        "name": "support-workflow-balanced-run",
         "object": "eval.run",
         "per_model_usage": [
           {
             "cached_tokens": 0,
-            "completion_tokens": 30807,
+            "completion_tokens": 31424,
             "invocation_count": 180,
             "run_model_name": "grok-4-1-fast-reasoning",
-            "prompt_tokens": 390910,
-            "total_tokens": 525411,
+            "prompt_tokens": 379027,
+            "total_tokens": 536641,
             "model_name": "grok-4-1-fast-reasoning"
           },
           {
             "cached_tokens": 0,
-            "completion_tokens": 30807,
+            "completion_tokens": 31424,
             "invocation_count": 180,
             "run_model_name": "azure_ai_evaluation",
-            "prompt_tokens": 390910,
-            "total_tokens": 525411,
+            "prompt_tokens": 379027,
+            "total_tokens": 536641,
             "model_name": "azure_ai_evaluation"
           }
         ],
@@ -56,38 +56,38 @@
             "skipped": 0
           },
           {
-            "failed": 0,
-            "passed": 60,
+            "failed": 1,
+            "passed": 59,
             "testing_criteria": "relevance",
             "errored": 0,
             "skipped": 0
           },
           {
-            "failed": 0,
-            "passed": 60,
+            "failed": 3,
+            "passed": 57,
             "testing_criteria": "groundedness",
             "errored": 0,
             "skipped": 0
           }
         ],
-        "report_url": "https://ai.azure.com/nextgen/r/DZATJdZDTbeukFi044NGKQ,rg-mmckechney-special-goggles,,aifoundryc7egvofuklhgs,proj-multiagent-demo/build/evaluations/eval_0a839f5e62074df3bd162dbd24e3ade6/run/evalrun_7fe161f1c4494a92b30d3de7d8db857d",
+        "report_url": "https://ai.azure.com/nextgen/r/DZATJdZDTbeukFi044NGKQ,rg-mmckechney-special-goggles,,aifoundryc7egvofuklhgs,proj-multiagent-demo/build/evaluations/eval_6ffdee8b16624e5d9cde8e741939f294/run/evalrun_ee59dc778b6f4ab9a4559454fd64e355",
         "result_counts": {
           "errored": 0,
-          "failed": 0,
-          "passed": 60,
+          "failed": 4,
+          "passed": 56,
           "total": 60,
           "skipped": 0
         },
         "status": "completed",
-        "modified_at": 1783545389,
+        "modified_at": 1783553490,
         "created_by": "Michael McKechney",
         "properties": {
-          "eval_id": "eval_0a839f5e62074df3bd162dbd24e3ade6",
+          "eval_id": "eval_6ffdee8b16624e5d9cde8e741939f294",
           "NetworkType": "Public",
           "runType": "eval_run",
           "_azureml.evaluation_run": "evaluation.service",
           "_azureml.evaluate_artifacts": "[{\"path\": \"instance_results.jsonl\", \"type\": \"table\"}]",
-          "job_logs": "azureai://accounts/aifoundryc7egvofuklhgs/projects/proj-multiagent-demo/evaluationresults/eval-result-evalrun_7fe161f1c4494a92b30d3de7d8db857d-EMGB/versions/1"
+          "job_logs": "azureai://accounts/aifoundryc7egvofuklhgs/projects/proj-multiagent-demo/evaluationresults/eval-result-evalrun_ee59dc778b6f4ab9a4559454fd64e355-PWVF/versions/1"
         }
       },
       "pass_rates": {},
